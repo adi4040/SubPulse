@@ -1,8 +1,15 @@
 # SubPulse
 
-**SubPulse** is a Personal Subscription & Renewal Burn-Rate Tracker built as a two-folder JavaScript MERN monorepo (`server/` and `client/`).
+**SubPulse** is a Personal Subscription & Renewal Burn-Rate Tracker built as a JavaScript MERN monorepo (`server/` and `client/`).
 
-> **Current Status:** Initial project scaffold with Express health-check API (`GET /api/health`) and React + Tailwind CSS + shadcn/ui placeholder frontend.
+---
+
+## Features
+
+- **Real-Time Burn Analytics:** Normalized monthly burn rate, yearly spend projection, active count, and subscriptions renewing within 7 days.
+- **Subscription CRUD & Lifecycle:** Create, search, filter (status & category), sort, edit, pause/resume, and delete subscriptions.
+- **One-Click Renewal:** Rolls `nextBillingDate` forward by 1 month or 1 year in UTC with month-end clamping (`Jan 31` → `Feb 28`).
+- **Validation & Error Handling:** Strict backend validation with field-level JSON errors rendered inline in the Add/Edit modal.
 
 ---
 
@@ -39,12 +46,19 @@ SubPulse/
 │   │   ├── config/
 │   │   │   └── db.js
 │   │   ├── models/
+│   │   │   └── Subscription.js
 │   │   ├── services/
+│   │   │   └── subscriptionService.js
 │   │   ├── controllers/
+│   │   │   └── subscriptionController.js
 │   │   ├── routes/
+│   │   │   └── subscriptionRoutes.js
 │   │   └── middleware/
+│   │       ├── validateSubscription.js
+│   │       └── errorHandler.js
 │   └── tests/
-│       └── health.test.js
+│       ├── health.test.js
+│       └── subscription.test.js
 └── client/
     ├── package.json
     ├── vite.config.js
@@ -59,9 +73,15 @@ SubPulse/
         ├── lib/
         │   └── utils.js
         ├── api/
+        │   └── subscriptions.js
         ├── hooks/
+        │   └── useSubscriptions.js
         └── components/
-            └── ui/
+            ├── ui/
+            ├── KpiCards.jsx
+            ├── FilterBar.jsx
+            ├── SubscriptionList.jsx
+            └── SubscriptionModal.jsx
 ```
 
 ---
@@ -70,7 +90,7 @@ SubPulse/
 
 - **Node.js** (v20+ recommended; verified with v24)
 - **npm** (v10+ recommended)
-- **MongoDB** (local MongoDB instance or Docker container listening on `127.0.0.1:27017`)
+- **MongoDB** (local MongoDB instance listening on `127.0.0.1:27017`)
 
 ---
 
@@ -125,8 +145,6 @@ npm run dev
 npm start
 ```
 
-The backend exposes a health-check endpoint at `GET http://localhost:5000/api/health`.
-
 ### Start the Frontend
 From the `client/` directory:
 
@@ -134,16 +152,29 @@ From the `client/` directory:
 npm run dev
 ```
 
-Vite serves the frontend at `http://localhost:5173`.
+Vite serves the dashboard at `http://localhost:5173`, talking to the backend at `http://localhost:5000/api`.
+
+---
+
+## API Endpoints
+
+- `GET /api/health` — Backend health check
+- `GET /api/subscriptions` — List subscriptions (`status`, `category`, `search`, `sort`)
+- `GET /api/subscriptions/summary` — Active burn summary (`monthlyBurn`, `yearlyProjection`, `activeCount`, `dueSoonCount`)
+- `GET /api/subscriptions/:id` — Fetch a single subscription
+- `POST /api/subscriptions` — Create a subscription
+- `PATCH /api/subscriptions/:id` — Update a subscription
+- `POST /api/subscriptions/:id/renew` — Roll `nextBillingDate` forward
+- `DELETE /api/subscriptions/:id` — Delete a subscription
 
 ---
 
 ## Running Backend Tests
 
-From the `server/` directory:
+From the `server/` directory (with MongoDB running on `127.0.0.1:27017`):
 
 ```bash
 npm test
 ```
 
-Runs integration tests using Node's built-in `node:test` runner and `supertest`.
+Runs integration and unit tests using Node's built-in `node:test` runner and `supertest`.
