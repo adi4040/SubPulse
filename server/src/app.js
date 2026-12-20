@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import subscriptionRoutes from "./routes/subscriptionRoutes.js";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
@@ -19,5 +21,12 @@ app.get("/api/health", (req, res) => {
     },
   });
 });
+
+// API routes
+app.use("/api/subscriptions", subscriptionRoutes);
+
+// 404 and centralized error handling
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
