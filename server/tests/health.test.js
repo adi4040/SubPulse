@@ -1,13 +1,18 @@
-import app from "../src/app.js";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import request from "supertest";
-
-const server = request(app);
+import app from "../src/app.js";
 
 describe("GET /api/health", () => {
-  it("returns 200 with success: true", async () => {
-    const response = await server.get("/api/health");
-    expect(response.status).toBe(200);
-    expect(response.body.success).toBe(true);
-    expect(response.body.data.status).toBe("ok");
+  it("returns 200 with ok status", async () => {
+    const response = await request(app).get("/api/health");
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body, {
+      success: true,
+      data: {
+        status: "ok",
+      },
+    });
   });
 });
